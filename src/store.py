@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import os
 import sqlite3
 import uuid
 from typing import Any
@@ -67,6 +68,9 @@ def _now_iso() -> str:
 class Store:
     def __init__(self, path: str, *, journal_mode: str = "WAL") -> None:
         self.path = str(path)
+        parent = os.path.dirname(self.path)
+        if parent:
+            os.makedirs(parent, exist_ok=True)
         self.conn = sqlite3.connect(self.path, check_same_thread=False)
         self.conn.row_factory = sqlite3.Row
         self.conn.execute(f"PRAGMA journal_mode={journal_mode}")

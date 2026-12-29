@@ -630,3 +630,14 @@ def test_v5_private_value_leak_blocked() -> None:
     ok, reason = validate_proposal(proposal, profile, 0, [])
     assert not ok
     assert reason == REASON_V5_LEAK
+
+
+def test_stores_create_missing_parent_dir(tmp_path) -> None:
+    """A fresh clone has no data/ dir; both stores must create it."""
+    from src.buyer_store import BuyerStore
+    from src.store import Store
+
+    Store(str(tmp_path / "a" / "seller.db")).conn.close()
+    BuyerStore(str(tmp_path / "b" / "buyer.db")).conn.close()
+    assert (tmp_path / "a" / "seller.db").exists()
+    assert (tmp_path / "b" / "buyer.db").exists()

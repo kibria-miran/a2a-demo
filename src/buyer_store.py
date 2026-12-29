@@ -9,6 +9,7 @@ re-derived message with a different round field.
 from __future__ import annotations
 
 import json
+import os
 import sqlite3
 from typing import Any
 
@@ -29,6 +30,9 @@ CREATE TABLE IF NOT EXISTS resume_state (
 
 class BuyerStore:
     def __init__(self, path: str, *, journal_mode: str = "WAL") -> None:
+        parent = os.path.dirname(path)
+        if parent:
+            os.makedirs(parent, exist_ok=True)
         self.conn = sqlite3.connect(path)
         self.conn.row_factory = sqlite3.Row
         self.conn.execute(f"PRAGMA journal_mode={journal_mode}")

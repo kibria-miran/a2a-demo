@@ -111,6 +111,16 @@ prompt for a leaky-then-clean proposer ALWAYS contains the digits (e.g.
 presence of `<retry_reason>V5 private value leak</retry_reason>`, never on
 the absence of private digits in the prompt.
 
+### Fresh clone crashes with `sqlite3.OperationalError: unable to open database file`
+`data/*.db` is gitignored, so a fresh clone has no `data/` directory. Both
+`src.main_seller` (`Store`) and `src.buyer_cli` (`BuyerStore`) passed their
+DB path straight to `sqlite3.connect()`, which does not create missing parent
+directories. Existing tests missed it because they used `tmp_path` or
+in-memory DBs. Fix: both `Store.__init__` and `BuyerStore.__init__` call
+`os.makedirs(parent, exist_ok=True)` when `os.path.dirname(path)` is
+non-empty. Regression test:
+`tests/test_regression.py::test_stores_create_missing_parent_dir`.
+
 ## Phase status
 
 - Phase 0: skeleton, `src/config.py`, `src/clock.py`, `tests/conftest.py`,
